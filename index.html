@@ -75,7 +75,7 @@ dialog textarea{width:100%;height:240px;font:12px monospace}
   </div>
 </main>
 <dialog id="dcat"><h3 style="margin-top:0">Catálogo</h3><b>Equipos</b> <button id="nsort" style="float:right">Ordenar A–Z</button><div id="ce"></div><div class="row"><input id="ne" placeholder="😀" style="flex:0 0 52px;text-align:center"><input id="nn" placeholder="Nuevo equipo"><button id="nea">Añadir</button></div><hr><b>Cables</b><div id="cc"></div><div class="row"><input id="ncc" type="color" value="#2563eb" style="flex:0 0 44px;padding:0"><input id="nc" placeholder="Nuevo cable"><button id="nca">Añadir</button></div><button id="dcc">Cerrar</button></dialog>
-<div id="pv"><div class="tb"><button id="pvp">🖨️ Imprimir</button><button id="pvh">⬇️ Descargar HTML</button><button id="pvi">⬇️ Descargar PNG</button><button id="pvc">✕ Cerrar</button><span id="pvn" class="hint" style="display:none;flex-basis:100%;color:#b45309">Dentro de Claude el navegador bloquea la impresión directa. Pulsa «Descargar HTML», ábrelo y usa Ctrl+P (Cmd+P en Mac), o usa la versión de GitHub.</span></div><div id="pvb"></div></div>
+<div id="pv"><div class="tb"><button id="pvp">🖨️ Imprimir</button><button id="pvh">⬇️ Descargar HTML</button><button id="pvi">⬇️ Descargar PNG</button><select id="pvo" title="Orientación de la hoja"><option value="auto">Orientación automática</option><option value="landscape">Hoja horizontal</option><option value="portrait">Hoja vertical</option></select><button id="pvc">✕ Cerrar</button><span id="pvn" class="hint" style="display:none;flex-basis:100%;color:#b45309">Dentro de Claude el navegador bloquea la impresión directa. Pulsa «Descargar HTML», ábrelo y usa Ctrl+P (Cmd+P en Mac), o usa la versión de GitHub.</span></div><div id="pvb"></div></div>
 <dialog id="dtp"><h3 style="margin-top:0">Plantillas</h3><div id="tl"></div><div class="row"><input id="tn" placeholder="Nombre de la plantilla"><button id="ts">Guardar página actual</button></div><button id="tc">Cerrar</button></dialog>
 <dialog id="dpr"><h3 style="margin-top:0">Imprimir / guardar</h3><p class="hint">Para imprimir o sacar un PDF: descarga el archivo para imprimir, ábrelo y pulsa Ctrl+P (Cmd+P en Mac).</p><div class="row" style="flex-wrap:wrap"><button id="phtml">📄 Descargar para imprimir (HTML)</button><button id="pimg">🖼️ Descargar imagen (PNG)</button><button id="pnow">🖨️ Imprimir aquí</button><button id="pcl">Cerrar</button></div></dialog>
 <dialog id="dlg"><p id="dmsg" class="hint"></p><textarea id="dta"></textarea><div class="row" style="margin-top:8px"><button id="ddl">⬇️ Descargar .txt</button><button id="dfile">📁 Elegir archivo…</button><input id="dfi" type="file" accept=".txt,.json,text/plain,application/json" hidden><button id="dok">Aceptar</button><button id="dno">Cerrar</button></div></dialog>
@@ -120,7 +120,7 @@ function drawSvg(){applyCanvas();routeAll();let h='',hl='',hz='';const LB=[];ZN(
     const t=(l.tag?l.tag+' · ':'')+l.cable+(l.len?' '+l.len+'m':'')+((l.pa||l.pb)?' · '+(l.pa||'?')+'→'+(l.pb||'?'):'')+(l.note?' · '+l.note:'');const ar=arrows(l,g,c);
     hl+=`<g data-l="${l.id}" style="cursor:pointer"><path d="${g.d}" fill="none" stroke="transparent" stroke-width="10"/><path d="${g.d}" fill="none" stroke="${c}" stroke-width="${s?5:3}" stroke-linejoin="round"/>${ar}</g>`;LB.push({l,t,c,g})});
   S.nodes.forEach(n=>{const s=(sel&&sel.k==='n'&&sel.id===n.id)||MS.has(n.id),p=pend===n.id,nH=nh(n),k=kf(n);
-    h+=`<g data-n="${n.id}" style="cursor:${mode?'crosshair':'move'}"><rect x="${n.x}" y="${n.y}" width="${nw(n)}" height="${nH}" rx="8" fill="var(--nd)" stroke="${p?'#e11d48':s?'var(--ac)':'var(--bd)'}" stroke-width="${s||p?3:1.5}"/><text x="${n.x+10}" y="${n.y+nH/2+8*k}" font-size="${24*k}">${TYPES[n.type][0]}</text><text x="${n.x+44*k}" y="${n.y+nH/2+(n.sub?-4*k:7*k)}" font-size="${12*k}" font-weight="600">${esc(n.sub||n.label)}</text><text x="${n.x+44*k}" y="${n.y+nH/2+13*k}" font-size="${10*k}" style="fill:var(--mu)">${n.sub?esc(n.label):''}</text></g>`});
+    h+=`<g data-n="${n.id}" style="cursor:${mode?'crosshair':'move'}"><rect x="${n.x}" y="${n.y}" width="${nw(n)}" height="${nH}" rx="8" fill="var(--nd)" stroke="${p?'#e11d48':s?'var(--ac)':'var(--bd)'}" stroke-width="${s||p?3:1.5}"/><text x="${n.x+10*k}" y="${n.y+nH/2+8*k}" font-size="${24*k}">${TYPES[n.type][0]}</text><text x="${n.x+44*k}" y="${n.y+nH/2+(n.sub?-4*k:7*k)}" font-size="${12*k}" font-weight="600">${esc(n.sub||n.label)}</text><text x="${n.x+44*k}" y="${n.y+nH/2+13*k}" font-size="${10*k}" style="fill:var(--mu)">${n.sub?esc(n.label):''}</text></g>`});
   let hh='';if(sel&&sel.k==='l'){const l=S.links.find(x=>x.id===sel.id),g=l&&GEO[l.id];if(g){const c=CABLES[l.cable]||'#888';
  for(let i=0;i<g.pts.length-1;i++){const p=g.pts[i],q=g.pts[i+1];if(Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])<30)continue;hh+=`<circle data-h="s${i}" cx="${(p[0]+q[0])/2}" cy="${(p[1]+q[1])/2}" r="6" fill="#fff" stroke="${c}" stroke-width="2.5" style="cursor:move"/>`}
  (l.way||[]).forEach((w,j)=>hh+=`<rect data-h="w${j}" x="${w[0]-6}" y="${w[1]-6}" width="12" height="12" fill="${c}" stroke="#fff" stroke-width="2" style="cursor:move"/>`)}}
@@ -232,21 +232,26 @@ const fname=()=>(S.name||'esquema').replace(/[<>:"|?*]/g,'').split('/').join('')
 $('#ddl').onclick=()=>saveFile(fname()+'.txt',JSON.stringify(S));
 $('#dfile').onclick=()=>$('#dfi').click();
 $('#dfi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#dta').value=r.result;$('#dok').click()};r.readAsText(f);e.target.value=''};
-function staticSvg(){const keep=sel;sel=null;drawSvg();let inner=$('#svg').innerHTML;sel=keep;drawSvg();
- const w=Math.max(400,...S.nodes.map(n=>n.x+nw(n)+40)),h=Math.max(300,...S.nodes.map(n=>n.y+nh(n)+40));
+function staticSvg(){const keep=sel,km=MS;sel=null;MS=new Set();drawSvg();let inner=$('#svg').innerHTML;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+ S.nodes.forEach(n=>{add(n.x,n.y);add(n.x+nw(n),n.y+nh(n))});ZN().forEach(z=>{add(z.x,z.y);add(z.x+z.w,z.y+z.h)});Object.values(GEO).forEach(g=>g.pts.forEach(p=>add(p[0],p[1])));
+ if(x0>x1){x0=0;y0=0;x1=400;y1=300}
+ x0=Math.floor(x0-30);y0=Math.floor(y0-30);const w=Math.max(200,Math.ceil(x1+30-x0)),h=Math.max(150,Math.ceil(y1+30-y0));
+ sel=keep;MS=km;drawSvg();
  inner=inner.split('var(--panel)').join('#fff').split('var(--nd)').join('#fff').split('var(--tx)').join('#1c2430').split('var(--mu)').join('#6b7686').split('var(--bd)').join('#9aa4b2').split('var(--ac)').join('#2563eb');
- return{w,h,s:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="system-ui,Segoe UI,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>${inner}</svg>`}}
+ return{w,h,s:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}" font-family="system-ui,Segoe UI,Arial,sans-serif"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>${inner}</svg>`}}
 function matHTML(){const eq={};AN().forEach(n=>{const k=n.type+(n.sub?'|'+n.sub:'');eq[k]=(eq[k]||0)+1});
  let h='<h3>Equipos</h3><ul>'+Object.entries(eq).map(([t,c])=>{const [ty,sb]=t.split('|');return `<li>${esc(TYPES[ty][1])}${sb?' · '+esc(sb):''} ×${c}${(S.spare||{})['e'+t]?' (+'+S.spare['e'+t]+' reserva)':''}</li>`}).join('')+'</ul>';
  const cb=cableGroups();
  h+='<h3>Cables</h3><ul>'+Object.entries(cb).map(([k,o])=>`<li><span style="color:${CABLES[o.cable]||'#888'}">●</span> ${o.c} × ${esc(o.cable)}${o.len?' '+o.len+'m':' (sin medida)'}${(S.spare||{})['c'+k]?' (+'+S.spare['c'+k]+' reserva)':''}</li>`).join('')+'</ul>';
  h+='<h3>Conexiones</h3><ul>'+AL().map(l=>{const a=node(l.a),b=node(l.b);if(!a||!b)return'';const ar={ab:'→',ba:'←',both:'↔',none:'—'}[l.dir||'ab'];return `<li>${esc(a.label)} ${ar} ${esc(b.label)} · ${esc(l.cable)}${l.len?' '+l.len+'m':''}${l.note?' · '+esc(l.note):''}</li>`}).join('')+'</ul>';return h}
-$('#phtml').onclick=()=>{const g=staticSvg(),t=esc(S.name||'Esquema de conexión');saveFile(fname()+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${t}</title><style>body{font:14px system-ui,sans-serif;margin:18px;color:#111}h1{font-size:20px}svg{max-width:100%;height:auto;border:1px solid #ccc}.c{columns:2}h3{margin:10px 0 4px}ul{margin:0;padding-left:18px}.np{color:#666}@media print{.np{display:none}@page{size:landscape;margin:10mm}.pgb{break-inside:avoid}.pgb~.pgb{break-before:page}svg{width:100%;height:auto;max-height:150mm;border:0}.c{break-before:page;column-gap:12mm}.c h3{break-after:avoid}.c li{break-inside:avoid}}</style></head><body><h1>${t}</h1>${infoLine()}<p class="np">Pulsa Ctrl+P (o Cmd+P) para imprimir o guardar como PDF.</p>${allSvgs()}<div class="c">${matHTML()}</div></body></html>`)};
+$('#phtml').onclick=()=>{const g=staticSvg(),t=esc(S.name||'Esquema de conexión');saveFile(fname()+'.html',`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${t}</title><style>body{font:14px system-ui,sans-serif;margin:18px;color:#111}h1{font-size:20px}svg{max-width:100%;height:auto;border:1px solid #ccc}.c{columns:2}h3{margin:10px 0 4px}ul{margin:0;padding-left:18px}.np{color:#666}@media print{.np{display:none}@page{size:${printOri()};margin:8mm}.pgb{break-inside:avoid}.pgb~.pgb{break-before:page}svg{width:100%;height:auto;max-height:${printOri()==='landscape'?'160mm':'245mm'};border:0}.c{break-before:page;column-gap:12mm}.c h3{break-after:avoid}.c li{break-inside:avoid}}</style></head><body><h1>${t}</h1>${infoLine()}<p class="np">Pulsa Ctrl+P (o Cmd+P) para imprimir o guardar como PDF.</p>${allSvgs()}<div class="c">${matHTML()}</div></body></html>`)};
 $('#pimg').onclick=()=>{const g=staticSvg(),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=g.w*2;c.height=g.h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(2,2);x.drawImage(img,0,0);c.toBlob(b=>saveFile(fname()+'.png',b),'image/png')};img.onerror=()=>alert('No se pudo generar la imagen');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(g.s)};
 $('#pnow').onclick=()=>{$('#dpr').close();setTimeout(()=>{try{window.print()}catch(e){}},150)};
 $('#pcl').onclick=()=>$('#dpr').close();
-const nh=n=>n.h||H,kf=n=>Math.max(1,Math.min(2,nh(n)/60));
-const nw=n=>n.w?n.w:Math.ceil(Math.max(120,(56+Math.max((n.sub||n.label||'').length*7.4,n.sub?n.label.length*5.8:0))*kf(n))/10)*10;
+const nh=n=>n.h||H,kh=n=>Math.max(.5,Math.min(2,nh(n)/60)),rq=n=>56+Math.max((n.sub||n.label||'').length*7.4,n.sub?n.label.length*5.8:0);
+const nw=n=>n.w?n.w:Math.ceil(Math.max(120,rq(n)*Math.max(1,kh(n)))/10)*10;
+const kf=n=>Math.max(.4,Math.min(kh(n),nw(n)/rq(n)));
 let GEO={};
 function linkGeo(l){return GEO[l.id]||null}
 function routeAll(){GEO={};if(!S.nodes.length)return;
@@ -298,12 +303,16 @@ function routeAll(){GEO={};if(!S.nodes.length)return;
   const m=arr.length;arr.forEach((r,i)=>{OF[r[0]]=m===1?0:Math.round((-span+i*2*span/(m-1))/10)*10})});
  S.links.forEach(l=>{if(SD[l.id])SD[l.id].fixed=true});
  use.fill(0);pu.fill(0);GEO={};S.links.forEach(rl)}
-function openPv(){const g=staticSvg();$('#pvb').innerHTML=`<h1 style="font-size:20px;margin:0 0 8px">${esc(S.name||'Esquema de conexión')}</h1>${infoLine()}${allSvgs()}<div class="c">${matHTML()}</div>`;document.body.classList.add('pvon')}
+function openPv(){const al=allSvgs();$('#pvb').innerHTML=`<h1 style="font-size:20px;margin:0 0 8px">${esc(S.name||'Esquema de conexión')}</h1>${infoLine()}${al}<div class="c">${matHTML()}</div>`;$('#pvo').value=S.ori||'auto';applyOri();document.body.classList.add('pvon')}
+let LAST=[400,300];
+function printOri(){const o=S.ori||'auto';if(o!=='auto')return o;const [w,h]=LAST;return Math.min(281/w,165/h)>=Math.min(194/w,250/h)?'landscape':'portrait'}
+function applyOri(){const o=printOri();let st=document.getElementById('pgst');if(!st){st=document.createElement('style');st.id='pgst';document.head.appendChild(st)}st.textContent='@media print{@page{size:'+o+';margin:8mm}#pv svg{max-height:'+(o==='landscape'?'160mm':'245mm')+'}}'}
 function closePv(){document.body.classList.remove('pvon')}
 $('#pvp').onclick=()=>{let fr=false;try{fr=window.top!==window}catch(e){fr=true}if(fr)$('#pvn').style.display='block';try{window.print()}catch(e){}};
 $('#pvh').onclick=()=>$('#phtml').click();
 $('#pvi').onclick=()=>$('#pimg').click();
 $('#pvc').onclick=closePv;
+$('#pvo').onchange=e=>{S.ori=e.target.value;applyOri();save()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closePv()});
 let hd=null;
 $('#svg').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h]');if(!t||!sel||sel.k!=='l')return;e.preventDefault();const l=S.links.find(x=>x.id===sel.id);hd={l,k:t.dataset.h[0],i:+t.dataset.h.slice(1)}});
@@ -336,7 +345,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id==='cvp'){const [w,h]=cs();S.cw=Math.round((w+400)/100)*100;S.ch=Math.round((h+300)/100)*100;applyCanvas();drawTabs();save()}
  else if(b.id==='cvm'){S.cw=Math.max(800,(S.cw||1800)-400);S.ch=Math.max(600,(S.ch||1100)-300);applyCanvas();drawTabs();save()}
  else if(b.id==='zf'){const c=$('#cv'),[w,h]=cs();setZoom(Math.min((c.clientWidth-20)/w,(c.clientHeight-70)/h))}};
-function allSvgs(){const o=[S.nodes,S.links,S.cur];sync();let r='';S.pg.forEach((p,i)=>{S.cur=i;S.nodes=p.nodes;S.links=p.links;const g=staticSvg();r+=`<div class="pgb"><h2 style="font-size:16px;margin:10px 0 4px">${esc(p.n)}</h2>${g.s}</div>`});S.nodes=o[0];S.links=o[1];S.cur=o[2];drawSvg();return r}
+function allSvgs(){const o=[S.nodes,S.links,S.cur];sync();let r='';S.pg.forEach((p,i)=>{S.cur=i;S.nodes=p.nodes;S.links=p.links;const g=staticSvg();if(i===0)LAST=[g.w,g.h];r+=`<div class="pgb"><h2 style="font-size:16px;margin:10px 0 4px">${esc(p.n)}</h2>${g.s}</div>`});S.nodes=o[0];S.links=o[1];S.cur=o[2];drawSvg();return r}
 function initInfo(){const i=S.info||{};$('#iplace').value=i.p||'';$('#idate').value=i.d||'';$('#itech').value=i.t||'';$('#isc').value=S.scale||2}
 ['iplace','idate','itech'].forEach(id=>$('#'+id).oninput=()=>{S.info={p:$('#iplace').value,d:$('#idate').value,t:$('#itech').value};save()});
 $('#isc').oninput=e=>{S.scale=+e.target.value||2;save()};
