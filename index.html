@@ -524,7 +524,7 @@ function routeAll(){GEO={};if(!S.nodes.length)return;
    if(f>dist[s]+hh+1e-3)continue;
    if(goal(x,y)){const cells=[];let q=s;while(q>=0){const c2=(q-q%4)/4;cells.push([c2%gw,Math.floor(c2/gw)]);q=prev[q]}return{cost:dist[s],cells:cells.reverse(),dir:d}}
    for(let nd=0;nd<4;nd++){if(nd===(d+2)%4)continue;const nx=x+DX[nd],ny=y+DY[nd];if(!ok(nx,ny)||blk[ny*gw+nx])continue;
-    const nc=dist[s]+1+(nd!==d?TURN:0)+(use[ny*gw+nx]?2:0)+(goal(nx,ny)&&td>=0&&nd!==td?TURN:0)+(TR&&goal(nx,ny)&&pu[ny*gw+nx]?60:0),ns=(ny*gw+nx)*4+nd;
+    const nc=dist[s]+1+(nd!==d?TURN:0)+(use[ny*gw+nx]?2:0)+(goal(nx,ny)&&td>=0&&nd!==td?TURN:0)+(TR&&goal(nx,ny)&&pu[ny*gw+nx]?60:0)+(TR&&goal(nx,ny)?4*(Math.abs(nx-tx)+Math.abs(ny-ty)):0),ns=(ny*gw+nx)*4+nd;
     if(nc<dist[ns]){dist[ns]=nc;prev[ns]=s;push(nc+hf(nx,ny),ns)}}}
   return null}
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
