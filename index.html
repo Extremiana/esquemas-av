@@ -172,9 +172,11 @@ main{flex:1;min-height:0;position:relative;display:block;padding:0 0 64px;margin
 #pb .pi{flex:none;margin:0}
 #pb .pi button{flex-direction:column;justify-content:center;gap:6px;width:84px;height:84px;padding:6px;border:1px solid var(--bd)!important;border-radius:14px;font-size:11px;font-weight:600;text-align:center;line-height:1.15;background:var(--panel);white-space:normal;overflow:hidden}
 #pb .pi .ict{font-size:16px}
+#pal h3{touch-action:none;padding:14px 16px 10px;user-select:none;-webkit-user-select:none}
+#pb .pi button{touch-action:manipulation}
 #pal.pexp{max-height:62vh;overflow:auto}
-#pal.pexp #pf{display:block;width:calc(100% - 24px);margin:0 12px 8px}
-#pal.pexp #bcat{display:block;width:calc(100% - 24px);margin:8px 12px 0}
+#pal.pexp #pf{box-sizing:border-box;display:block;width:calc(100% - 24px)!important;margin:0 12px 8px}
+#pal.pexp #bcat{box-sizing:border-box;display:block;width:calc(100% - 24px);margin:8px 12px 0}
 #pal.pexp #pb{flex-wrap:wrap;overflow:visible}
 #pal.pexp #pb .fg{display:block;width:100%}
 #pal.pexp #pb .fh{display:block;width:100%;padding:10px 4px 6px}
@@ -194,7 +196,7 @@ body.mt-avisos .side>#panel,body.mt-avisos .side>#listcard,body.mt-avisos #conca
 body.mt-avisos .side>#helpcard{display:block!important}
 body.hassel:not([class*="mt-"]):not(.mmore) #medit{display:flex}
 body.mmore #concard,body.mmore #pal{display:none!important}
-#medit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px + 56px);z-index:16;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+#medit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px + 56px);z-index:14;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
 #mtab{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--bd)}
 #mtab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:11px;font-weight:500;padding:0;min-height:0}
 #mtab button svg{width:22px;height:22px;stroke:currentColor}
@@ -242,7 +244,12 @@ const go=k=>{[...B.classList].filter(c=>c.startsWith('mt-')).forEach(c=>B.classL
  if(k==='mas'&&!B.classList.contains('mmore'))T.forEach(b=>b.classList.toggle('on',b.dataset.mt===''))};
 T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.mt)));
 document.getElementById('medit').addEventListener('click',()=>go('equipo'));
-const h=document.querySelector('#pal h3');h&&h.addEventListener('click',()=>document.getElementById('pal').classList.toggle('pexp'));
+const pl=document.getElementById('pal'),h=pl.querySelector('h3');let sw=null,swd=false;
+if(h){h.addEventListener('pointerdown',e=>{sw={y:e.clientY,x:e.clientX};swd=false});
+h.addEventListener('pointermove',e=>{if(!sw)return;const dy=e.clientY-sw.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(e.clientX-sw.x)){pl.classList.toggle('pexp',dy<0);swd=true;sw=null}});
+['pointerup','pointercancel'].forEach(t=>h.addEventListener(t,()=>{sw=null}));
+h.addEventListener('click',()=>{if(swd){swd=false;return}pl.classList.toggle('pexp')})}
+document.addEventListener('pointerdown',e=>{if(pl.classList.contains('pexp')&&!pl.contains(e.target))pl.classList.remove('pexp')},true);
 setInterval(()=>{try{B.classList.toggle('hassel',!!(sel&&sel.k!=='z'))}catch(e){}},250);
 document.getElementById('pb').addEventListener('click',e=>{if(e.target.closest('button[data-t]'))document.getElementById('pal').classList.remove('pexp')});
 })();
@@ -334,7 +341,7 @@ function drawExt(){const el=$('#extcard');if(!el)return;const used=new Set(AN().
  el.style.display='';el.innerHTML='<h3>Equipos nuevos</h3><div class="hint">Este esquema usa equipos que no tienes en tu catálogo:</div>'+ex.map(([k,v])=>`<div class="row" style="margin-top:6px">${icH(v[0])} <span style="flex:1">${esc(v[1])}</span><button data-ax="${k}">＋ Añadir</button></div>`).join('')+(ex.length>1?'<button data-ax="*" style="width:100%;margin-top:8px">＋ Añadir todos a mi catálogo</button>':'')}
 $('#warncard').onclick=e=>{const li=e.target.closest('li');if(!li)return;const pi=+li.dataset.wp,id=+li.dataset.wi;if(pi!==S.cur)swPg(pi);sel={k:'n',id};drawSvg();drawPanel()};
 $('#extcard').onclick=e=>{const k=e.target.dataset&&e.target.dataset.ax;if(!k)return;const used=new Set(AN().map(n=>n.type));Object.entries(S.cat).forEach(([kk,v])=>{if(v[4]==='ext'&&(k==='*'?used.has(kk):kk===k))v[4]=null});drawPal();drawExt();save()};
-$('#pal').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+$('#pal').onclick=e=>{const bt=e.target.closest('button[data-t]'),t=bt&&bt.dataset.t;if(!t)return;
   const c=S.nodes.filter(n=>n.type===t).length+1,i=S.nodes.length;
   const n={id:uid++,type:t,label:TYPES[t][1].split(' / ')[0]+' '+c,x:30+(i%6)*170,y:30+Math.floor(i/6)*100};
   S.nodes.push(n);sel={k:'n',id:n.id};all()};
