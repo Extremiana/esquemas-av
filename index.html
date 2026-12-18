@@ -232,6 +232,9 @@ body[class*="mt-"] #tabs>.hint,body.mmore #tabs>.hint{display:none}
 #bcon.on{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px);width:auto;box-sizing:border-box;text-align:center;justify-content:center;display:flex;align-items:center;min-height:48px;border-radius:24px;font-size:14px;padding:0 14px;margin:0}
 }
 @media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}
+@media (max-width:900px){
+#medit{left:50%!important;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px)!important;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -259,7 +262,7 @@ body[class*="mt-"] #tabs>.hint,body.mmore #tabs>.hint{display:none}
   </div>
 </main>
 <nav id="mtab" aria-label="Secciones"><button data-mt="" class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3M7 18h4a3 3 0 0 0 3-3M14 12h3"/></svg>Esquema</button><button data-mt="equipo"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg>Equipo</button><button data-mt="material"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Material</button><button data-mt="avisos"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/></svg>Avisos</button><button data-mt="mas"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Más</button></nav>
-<button id="medit" type="button">✎ Editar selección</button>
+<button id="medit" type="button">✎ Editar</button>
 <script>
 (function(){const B=document.body,T=[...document.querySelectorAll('#mtab button')];
 const go=k=>{[...B.classList].filter(c=>c.startsWith('mt-')).forEach(c=>B.classList.remove(c));
@@ -280,7 +283,7 @@ const end=()=>{if(!dg)return;const d=dg;dg=null;if(!d.m)return;swd=true;setTimeo
 h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
 h.addEventListener('click',()=>{if(swd){swd=false;return}pl.classList.toggle('pexp')})}
 document.addEventListener('pointerdown',e=>{if(pl.classList.contains('pexp')&&!pl.contains(e.target))pl.classList.remove('pexp')},true);
-setInterval(()=>{try{B.classList.toggle('hassel',!!(sel&&sel.k!=='z'))}catch(e){}},250);
+let pm=false;setInterval(()=>{try{if(mode&&!pm){sel=null;MS=new Set();drawSvg();drawPanel()}pm=mode;B.classList.toggle('hassel',!!(sel&&sel.k!=='z')&&!mode)}catch(e){}},250);
 document.getElementById('pb').addEventListener('click',e=>{if(e.target.closest('button[data-t]'))document.getElementById('pal').classList.remove('pexp')});
 })();
 </script>
