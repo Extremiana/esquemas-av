@@ -223,6 +223,14 @@ body[class*="mt-"] #tabs>.hint,body.mmore #tabs>.hint{display:none}
 #pb{padding:0 10px}
 }
 @media (max-width:900px){#pal.pexp #pb .fb{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}#pal.pexp #pb .pi{display:block}#pal.pexp #pb .pi button{width:100%}}
+@media (max-width:900px){
+#tabs>.hint{font-size:0!important;padding:0!important;gap:0!important;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px)!important;left:12px;border-radius:22px}
+#tabs>.hint #zm,#tabs>.hint #zp,#tabs>.hint b{display:none!important}
+#tabs>.hint #zf{font-size:14px;font-weight:600;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:transparent}
+#concard{bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px)!important}
+#medit{bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px + 56px)!important}
+#bcon.on{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 16px);width:auto;box-sizing:border-box;text-align:center;justify-content:center;display:flex;align-items:center;min-height:48px;border-radius:24px;font-size:14px;padding:0 14px;margin:0}
+}
 </style>
 </head>
 <body>
