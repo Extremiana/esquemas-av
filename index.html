@@ -784,7 +784,7 @@ if(!CFG||!CFG.apiKey||/^PEGA/.test(CFG.apiKey))return; // sin configuración: la
 const VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 const cid=Math.random().toString(36).slice(2,10);
 const LOCAL0=(()=>{try{return JSON.parse(JSON.stringify(EVS))}catch(e){return[]}})();
-let FB,auth,db,catRef,me=null,sessionUid=null,ready=false,booted=false,SUP=false,timer=null,lastCat=null,GOT=new Set(),MEM=new Map(),ALLOWED=[],EXT=[],NAMES={},TRASHC=new Map(),MYG='int',lostOpen=false;
+let FB,auth,db,catRef,me=null,sessionUid=null,ready=false,booted=false,SUP=false,timer=null,lastCat=null,GOT=new Set(),MEM=new Map(),ALLOWED=[],EXT=[],ADM=false,NAMES={},TRASHC=new Map(),MYG='int',lostOpen=false;
 let unsubs=[];const CLOUD=new Map(),PEND={};
 
 /* ---------- interfaz: login, aviso, estilos ---------- */
@@ -870,7 +870,7 @@ async function startSession(){
  window.TRASHAPI={list:()=>{const now=Date.now();[...TRASHC.values()].forEach(d=>{if(now-d.del>30*864e5){TRASHC.delete(d.id);FB.deleteDoc(FB.doc(db,'events',d.id)).catch(()=>{})}});return [...TRASHC.values()].map(d=>({id:d.id,n:d.n,t:d.del})).sort((a,b)=>b.t-a.t)},
   restore:id=>{if(!TRASHC.has(id))return;TRASHC.delete(id);FB.updateDoc(FB.doc(db,'events',id),{del:null,u:FB.serverTimestamp(),by:me.email,cid}).catch(()=>toast('No se pudo restaurar'))},
   purge:id=>{TRASHC.delete(id);FB.deleteDoc(FB.doc(db,'events',id)).catch(()=>{})}};
- try{const al=await FB.getDoc(FB.doc(db,'config','allowed'));ALLOWED=((al.exists()&&al.data().emails)||[]).map(x=>String(x).toLowerCase());EXT=((al.exists()&&al.data().externos)||[]).map(x=>String(x).toLowerCase());NAMES={};{const nn=(al.exists()&&al.data().nombres)||{};Object.keys(nn).forEach(k=>NAMES[k.toLowerCase()]=String(nn[k]))};MYG=EXT.includes(me.email.toLowerCase())?'ext':'int'}catch(e){if(e&&e.code==='permission-denied'){noAccess();return}}
+ try{const al=await FB.getDoc(FB.doc(db,'config','allowed'));ALLOWED=((al.exists()&&al.data().emails)||[]).map(x=>String(x).toLowerCase());EXT=((al.exists()&&al.data().externos)||[]).map(x=>String(x).toLowerCase());NAMES={};{const nn=(al.exists()&&al.data().nombres)||{};Object.keys(nn).forEach(k=>NAMES[k.toLowerCase()]=String(nn[k]))};MYG=EXT.includes(me.email.toLowerCase())?'ext':'int';ADM=((al.exists()&&al.data().admins)||[]).map(x=>String(x).toLowerCase()).includes(me.email.toLowerCase())}catch(e){if(e&&e.code==='permission-denied'){noAccess();return}}
  try{const cs=await FB.getDoc(catRef);let d=cs.exists()?cs.data():null;
   if(!d){try{const tp=await FB.getDoc(FB.doc(db,'config','catalog'));if(tp.exists())d=tp.data()}catch(e){}}
   if(d){S.cat=JSON.parse(d.cat);S.cab=JSON.parse(d.cab)}
@@ -883,7 +883,7 @@ async function startSession(){
  const col=FB.collection(db,'events'),err=e=>{if(e&&e.code==='permission-denied')noAccess();else console.error(e)};
  const em=me.email.toLowerCase();
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('owner','==',me.uid)),onEv('own'),err));
- unsubs.push(FB.onSnapshot(FB.query(col,FB.where('all','in',['view','edit']),FB.where('g','==',MYG)),onEv('all'),err));
+ unsubs.push(FB.onSnapshot(FB.query(col,FB.where('all','in',['view','edit']),...(ADM?[]:[FB.where('g','==',MYG)])),onEv('all'),err));
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('viewers','array-contains',em)),onEv('viewers'),err));
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('editors','array-contains',em)),onEv('editors'),err))}
 function boot(){
@@ -892,28 +892,28 @@ function boot(){
  SUP=true;try{loadEv(tgt?tgt.s:JSON.stringify({name:'Mi primer evento',nodes:[],links:[],checked:{},evid:evid()}))}finally{SUP=false}
  ready=true;setupUi();lgState('off');rebuild();
  if(!tgt)window.saveEv();
- CLOUD.forEach(c=>{if(c.owner===me.uid&&c.g!==MYG)FB.updateDoc(FB.doc(db,'events',c.id),{g:MYG}).catch(()=>{})});
+ CLOUD.forEach(c=>{if(c.owner===me.uid&&(ADM?!c.g:c.g!==MYG))FB.updateDoc(FB.doc(db,'events',c.id),{g:MYG}).catch(()=>{})});
  migrate()}
 function openShare(){
  window.saveEv();clearTimeout(timer);if(Object.keys(PEND).length)flush();
  const c=CLOUD.get(S.evid);if(!c||c.owner!==me.uid){toast('Espera un segundo y vuelve a pulsar');return}
  const old=document.getElementById('shm');if(old)old.remove();
- const mine=me.email.toLowerCase(),others=ALLOWED.filter(x=>x!==mine&&EXT.includes(x)===(MYG==='ext')).sort((a,b)=>dn(a).localeCompare(dn(b)));
+ const mine=me.email.toLowerCase(),others=ALLOWED.filter(x=>x!==mine&&(ADM||EXT.includes(x)===(MYG==='ext'))).sort((a,b)=>(ADM?(EXT.includes(a)-EXT.includes(b)):0)||dn(a).localeCompare(dn(b)));
  const cur=e=>(c.editors||[]).includes(e)?'edit':(c.viewers||[]).includes(e)?'view':'';
  const opts=v=>[['','Sin acceso'],['view','👁 Solo ver'],['edit','✏️ Puede editar']].map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('');
  const m=document.createElement('div');m.id='shm';
  m.innerHTML='<div class="bx"><h3>Compartir «'+esc(S.name||'Sin nombre')+'»</h3><div class="hint">Elige quién puede ver o editar este evento. Solo tú puedes cambiar esto.</div>'
-  +'<div class="rw"><span><b>'+(EXT.length?(MYG==='ext'?'Todos los externos':'Todos los de la empresa'):'Todos los usuarios')+'</b></span><select id="sh-all">'+opts(c.all||'')+'</select></div>'
-  +(others.length?others.map(e=>'<div class="rw"><span>'+esc(dn(e))+'</span><select class="shsel" data-em="'+esc(e)+'">'+opts(cur(e))+'</select></div>').join(''):'<div class="hint">Todavía no hay más usuarios. Añade sus emails en Firestore (config → allowed) y créalos en Authentication.</div>')
+  +(ADM&&EXT.length?'<div class="rw"><span><b>Todos los de</b> <select id="sh-g"><option value="int"'+(c.g==='ext'?'':' selected')+'>la empresa</option><option value="ext"'+(c.g==='ext'?' selected':'')+'>los externos</option></select></span><select id="sh-all">'+opts(c.all||'')+'</select></div>':'<div class="rw"><span><b>'+(EXT.length?(MYG==='ext'?'Todos los externos':'Todos los de la empresa'):'Todos los usuarios')+'</b></span><select id="sh-all">'+opts(c.all||'')+'</select></div>')
+  +(others.length?others.map(e=>'<div class="rw"><span>'+esc(dn(e))+(ADM&&EXT.length?' <small class="hint">'+(EXT.includes(e)?'externo':'empresa')+'</small>':'')+'</span><select class="shsel" data-em="'+esc(e)+'">'+opts(cur(e))+'</select></div>').join(''):'<div class="hint">Todavía no hay más usuarios. Añade sus emails en Firestore (config → allowed) y créalos en Authentication.</div>')
   +'<div class="ac"><button id="sh-c">Cancelar</button><button id="sh-s" class="go" style="background:var(--ac);color:#fff;border-color:var(--ac)">Guardar</button></div></div>';
  document.body.appendChild(m);
  m.onclick=e=>{if(e.target===m)m.remove()};
  m.querySelector('#sh-c').onclick=()=>m.remove();
  m.querySelector('#sh-s').onclick=async()=>{
   const ed=[],vw=[];m.querySelectorAll('.shsel').forEach(x=>{if(x.value==='edit')ed.push(x.dataset.em);else if(x.value==='view')vw.push(x.dataset.em)});
-  const all=m.querySelector('#sh-all').value||null;
-  try{await FB.updateDoc(FB.doc(db,'events',S.evid),{all,viewers:vw,editors:ed,g:MYG,u:FB.serverTimestamp(),by:me.email,cid});
-   Object.assign(c,{all,viewers:vw,editors:ed});m.remove();rebuild();toast(all||vw.length||ed.length?'Compartido':'Evento privado')}
+  const all=m.querySelector('#sh-all').value||null,gs=m.querySelector('#sh-g'),gg=ADM&&gs?gs.value:MYG;
+  try{await FB.updateDoc(FB.doc(db,'events',S.evid),{all,viewers:vw,editors:ed,g:gg,u:FB.serverTimestamp(),by:me.email,cid});
+   Object.assign(c,{all,viewers:vw,editors:ed,g:gg});m.remove();rebuild();toast(all||vw.length||ed.length?'Compartido':'Evento privado')}
   catch(er){console.error(er);toast('No se pudo guardar')}}}
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('ro')&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&(e.key==='Delete'||e.key==='Backspace'||((e.ctrlKey||e.metaKey)&&/^[zyxvdZYXVD]$/.test(e.key))))e.stopImmediatePropagation()},true);
 function setupUi(){
