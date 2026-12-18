@@ -142,12 +142,70 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 .btnl{border-radius:9px;border-color:var(--bd2);background:var(--panel)}
 #pv svg{border-radius:10px}
 @media (max-width:900px){header{padding:8px 12px}.brand{border:0;padding-right:0}main{padding:10px 12px 90px}#tabs button{padding:8px 16px}button,select,input{min-height:40px}}
+
+#mtab,#medit{display:none}
+@media (max-width:900px){
+html{height:100%}
+body{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden;margin:0}
+header{flex:none;flex-wrap:nowrap;gap:8px;padding:8px 12px;align-items:center;border-bottom:1px solid var(--bd)}
+header>*:not(.brand):not(#evsel):not(#shb){display:none}
+header .brand b,header .brand i{display:none}
+header .brand{margin:0;padding:0;border:0}
+header #evsel{flex:1;min-width:0;height:44px;font-weight:600;font-size:15px}
+header #shb{height:44px;white-space:nowrap}
+body.mmore header{flex-wrap:wrap;max-height:62vh;overflow:auto}
+body.mmore header>*:not(.brand):not(#evsel):not(#shb){display:revert}
+body.mmore header>input.t{flex:1 1 100%}
+main{flex:1;min-height:0;position:relative;display:block;padding:0 0 64px;margin:0;gap:0}
+#cv{position:absolute;left:0;right:0;top:0;bottom:64px;height:auto;border-radius:0;border:0;box-shadow:none;padding:0}
+#tabs{position:sticky;top:0;z-index:5;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;padding:8px 12px}
+#tabs>*{flex:none}
+#pal{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:15;display:block;border-radius:20px 20px 0 0;border:0;box-shadow:0 -6px 24px rgba(15,23,42,.16);padding:8px 0 10px;max-height:44vh;overflow:hidden}
+#pal h3{display:flex;justify-content:space-between;align-items:center;margin:0;padding:6px 16px 8px;width:auto;font-size:13px;letter-spacing:.02em;text-transform:none;color:var(--tx);cursor:pointer}
+#pal h3::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--bd2)}
+#pal h3::after{content:"Ver todos ▴";font-size:12px;font-weight:600;color:var(--ac)}
+#pal.pexp h3::after{content:"Cerrar ▾"}
+#pal #pf,#pal #bcat{display:none}
+#pb{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:0 12px 2px;max-height:none;-webkit-overflow-scrolling:touch}
+#pb .fh,#pb .hd{display:none}
+#pb .fg,#pb .fb{display:contents}
+#pb .pi{flex:none;margin:0}
+#pb .pi button{flex-direction:column;justify-content:center;gap:6px;width:84px;height:84px;padding:6px;border:1px solid var(--bd)!important;border-radius:14px;font-size:11px;font-weight:600;text-align:center;line-height:1.15;background:var(--panel);white-space:normal;overflow:hidden}
+#pb .pi .ict{font-size:16px}
+#pal.pexp{max-height:62vh;overflow:auto}
+#pal.pexp #pf{display:block;width:calc(100% - 24px);margin:0 12px 8px}
+#pal.pexp #bcat{display:block;width:calc(100% - 24px);margin:8px 12px 0}
+#pal.pexp #pb{flex-wrap:wrap;overflow:visible}
+#pal.pexp #pb .fg{display:block;width:100%}
+#pal.pexp #pb .fh{display:block;width:100%;padding:10px 4px 6px}
+#pal.pexp #pb .fb{display:flex;flex-wrap:wrap;gap:8px}
+.side{display:contents}
+.side>.card:not(#concard){display:none!important}
+#concard{position:fixed;left:auto;right:12px;top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px);width:auto;padding:0;border:0;background:transparent;box-shadow:none;z-index:6}
+#bcon{padding:10px 16px;min-height:44px}
+body[class*="mt-"] #pal,body[class*="mt-"] #medit{display:none!important}
+body[class*="mt-"] .side{display:block;position:absolute;left:0;right:0;top:0;bottom:64px;overflow:auto;background:var(--bg);padding:12px;z-index:20}
+body[class*="mt-"] .side>.card{margin-bottom:12px}
+body.mt-equipo .side>.card:not(#panel){display:none!important}
+body.mt-equipo .side>#panel{display:block!important}
+body.mt-material .side>.card:not(#listcard){display:none!important}
+body.mt-material .side>#listcard{display:block!important}
+body.mt-avisos .side>#panel,body.mt-avisos .side>#listcard,body.mt-avisos #concard{display:none!important}
+body.mt-avisos .side>#helpcard{display:block!important}
+body.hassel:not([class*="mt-"]):not(.mmore) #medit{display:flex}
+body.mmore #concard,body.mmore #pal{display:none!important}
+#medit{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 130px);z-index:16;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+#mtab{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--bd)}
+#mtab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:11px;font-weight:500;padding:0;min-height:0}
+#mtab button svg{width:22px;height:22px;stroke:currentColor}
+#mtab button.on{color:var(--ac);font-weight:600}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3M7 18h4a3 3 0 0 0 3-3M14 12h3"/></svg></span><b>Esquemas AV</b><i>PRO</i></div>
-  <select id="evsel" title="Evento"></select><button id="evnew" title="Nuevo evento">＋ Evento</button><button id="evdup" title="Duplicar evento">⧉</button><button id="evdel" class="dg" title="Borrar evento">🗑</button><input class="t" id="name" placeholder="Nombre del evento"><input id="iplace" placeholder="Lugar" style="width:110px"><input id="idate" type="date"><input id="itech" placeholder="Técnico" style="width:110px"><input id="isc" type="number" step="0.5" min="0.5" title="Escala: metros cada 100 px" style="width:64px">m/100px
+  <select id="evsel" title="Evento"></select><button id="evnew" title="Nuevo evento">＋ Evento</button><button id="evdup" title="Duplicar evento">⧉</button><button id="evdel" class="dg" title="Borrar evento">🗑</button><input class="t" id="name" placeholder="Nombre del evento"><input id="iplace" placeholder="Lugar" style="width:110px"><input id="idate" type="date"><input id="itech" placeholder="Técnico" style="width:110px"><input id="isc" type="number" step="0.5" min="0.5" title="Escala: metros cada 100 px" style="width:64px"><span>m/100px</span>
   <button id="bundo" title="Deshacer (Ctrl+Z)">↶</button><button id="bredo" title="Rehacer (Ctrl+Y)">↷</button><button id="btpl">📑 Plantillas</button><button id="bzone">▭ Zona</button>
   <button id="bsave">💾 Exportar</button>
   <button id="bload">📂 Importar</button>
@@ -165,9 +223,25 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
     <div class="card" id="concard"><button id="bcon" title="Pulsa dos equipos para unirlos">🔗 Conectar</button></div>
     <div class="card" id="helpcard"><h3><span>Ayuda</span><button id="helpt" title="Minimizar / mostrar ayuda">−</button></h3><div id="helpb" class="hint">1. Añade equipos a la izquierda y arrástralos.<br>2. Pulsa «Conectar» y toca dos equipos para unirlos con un cable.<br>3. Toca un equipo o cable para editarlo. Tecla Supr borra.<br>4. Arrastra sobre un hueco vacío para seleccionar varios equipos y moverlos a la vez.<br>5. La lista de material se genera sola.</div></div>
     <div class="card" id="panel"></div>
-    <div class="card"><h3>Lista de material</h3><div id="list"></div></div>
+    <div class="card" id="listcard"><h3>Lista de material</h3><div id="list"></div></div>
   </div>
 </main>
+<nav id="mtab" aria-label="Secciones"><button data-mt="" class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3M7 18h4a3 3 0 0 0 3-3M14 12h3"/></svg>Esquema</button><button data-mt="equipo"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg>Equipo</button><button data-mt="material"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Material</button><button data-mt="avisos"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/></svg>Avisos</button><button data-mt="mas"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Más</button></nav>
+<button id="medit" type="button">✎ Editar selección</button>
+<script>
+(function(){const B=document.body,T=[...document.querySelectorAll('#mtab button')];
+const go=k=>{[...B.classList].filter(c=>c.startsWith('mt-')).forEach(c=>B.classList.remove(c));
+ if(k==='mas'){B.classList.toggle('mmore');}else{B.classList.remove('mmore');if(k)B.classList.add('mt-'+k)}
+ T.forEach(b=>b.classList.toggle('on',b.dataset.mt===k||(k==='mas'&&b.dataset.mt==='mas')||(k===''&&b.dataset.mt==='')));
+ if(k==='mas'&&!B.classList.contains('mmore'))T.forEach(b=>b.classList.toggle('on',b.dataset.mt===''))};
+T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.mt)));
+document.getElementById('medit').addEventListener('click',()=>go('equipo'));
+const h=document.querySelector('#pal h3');h&&h.addEventListener('click',()=>document.getElementById('pal').classList.toggle('pexp'));
+setInterval(()=>{try{B.classList.toggle('hassel',!!(sel&&sel.k!=='z'))}catch(e){}},250);
+document.getElementById('pb').addEventListener('click',e=>{if(e.target.closest('button[data-t]'))document.getElementById('pal').classList.remove('pexp')});
+})();
+</script>
+
 <script>
 (function(){const R=document.documentElement.style,D={l:210,r:300},LIM={l:[100,520],r:[200,640]};let W={};try{W=JSON.parse(localStorage.getItem('esq-w'))||{}}catch(e){}
 const ap=()=>{R.setProperty('--wl',(W.l||D.l)+'px');R.setProperty('--wr',(W.r||D.r)+'px')},sv=()=>{try{localStorage.setItem('esq-w',JSON.stringify(W))}catch(e){}};ap();
