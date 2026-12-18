@@ -691,7 +691,10 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=
  else if(b.id==='zm')setZoom(Z/1.2);else if(b.id==='zp')setZoom(Z*1.2);
  else if(b.id==='cvp'){const [w,h]=cs();S.cw=Math.round((w+400)/100)*100;S.ch=Math.round((h+300)/100)*100;applyCanvas();drawTabs();save()}
  else if(b.id==='cvm'){S.cw=Math.max(800,(S.cw||1800)-400);S.ch=Math.max(600,(S.ch||1100)-300);applyCanvas();drawTabs();save()}
- else if(b.id==='zf'){const c=$('#cv'),[w,h]=cs();setZoom(Math.min((c.clientWidth-20)/w,(c.clientHeight-70)/h))}};
+ else if(b.id==='zf'){const c=$('#cv'),[w,h]=cs();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ad=(x,y,ww,hh)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+ww);y1=Math.max(y1,y+hh)};AN().forEach(n=>ad(n.x,n.y,nw(n),nh(n)));ZN().forEach(z=>ad(z.x,z.y,z.w,z.h));
+  if(x1<x0){setZoom(Math.min((c.clientWidth-20)/w,(c.clientHeight-70)/h));return}
+  const pd=30,bw=x1-x0+2*pd,bh=y1-y0+2*pd,th=$('#tabs').offsetHeight||0;setZoom(Math.min((c.clientWidth-10)/bw,(c.clientHeight-th-10)/bh,1.5));
+  const sv=$('#svg'),rs=sv.getBoundingClientRect(),rc=c.getBoundingClientRect(),ox=rs.left-rc.left+c.scrollLeft,oy=rs.top-rc.top+c.scrollTop;c.scrollLeft=Math.max(0,ox+(x0-pd)*Z-5);c.scrollTop=Math.max(0,oy+(y0-pd)*Z-th)}};
 function allSvgs(){const o=[S.nodes,S.links,S.cur];sync();let r='';S.pg.forEach((p,i)=>{S.cur=i;S.nodes=p.nodes;S.links=p.links;const g=staticSvg();if(i===0)LAST=[g.w,g.h];r+=`<div class="pgb"><h2 style="font-size:16px;margin:10px 0 4px">${esc(p.n)}</h2>${g.s}</div>`});S.nodes=o[0];S.links=o[1];S.cur=o[2];drawSvg();return r}
 function initInfo(){const i=S.info||{};$('#iplace').value=i.p||'';$('#idate').value=i.d||'';$('#itech').value=i.t||'';$('#isc').value=S.scale||2}
 ['iplace','idate','itech'].forEach(id=>$('#'+id).oninput=()=>{S.info={p:$('#iplace').value,d:$('#idate').value,t:$('#itech').value};save()});
