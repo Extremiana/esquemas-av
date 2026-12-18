@@ -174,7 +174,9 @@ main{flex:1;min-height:0;position:relative;display:block;padding:0 0 64px;margin
 #pb .pi .ict{font-size:16px}
 #pal h3{touch-action:none;padding:14px 16px 10px;user-select:none;-webkit-user-select:none}
 #pb .pi button{touch-action:manipulation}
-#pal.pexp{max-height:62vh;overflow:auto}
+#pal{height:164px;max-height:none;overflow-y:auto;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+#pal.pdrag{transition:none}
+#pal.pexp{height:62vh;max-height:none;overflow-y:auto}
 #pal.pexp #pf{box-sizing:border-box;display:block;width:calc(100% - 24px)!important;margin:0 12px 8px}
 #pal.pexp #bcat{box-sizing:border-box;display:block;width:calc(100% - 24px);margin:8px 12px 0}
 #pal.pexp #pb{flex-wrap:wrap;overflow:visible}
@@ -244,10 +246,16 @@ const go=k=>{[...B.classList].filter(c=>c.startsWith('mt-')).forEach(c=>B.classL
  if(k==='mas'&&!B.classList.contains('mmore'))T.forEach(b=>b.classList.toggle('on',b.dataset.mt===''))};
 T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.mt)));
 document.getElementById('medit').addEventListener('click',()=>go('equipo'));
-const pl=document.getElementById('pal'),h=pl.querySelector('h3');let sw=null,swd=false;
-if(h){h.addEventListener('pointerdown',e=>{sw={y:e.clientY,x:e.clientX};swd=false});
-h.addEventListener('pointermove',e=>{if(!sw)return;const dy=e.clientY-sw.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(e.clientX-sw.x)){pl.classList.toggle('pexp',dy<0);swd=true;sw=null}});
-['pointerup','pointercancel'].forEach(t=>h.addEventListener(t,()=>{sw=null}));
+const pl=document.getElementById('pal'),h=pl.querySelector('h3');let dg=null,swd=false;
+const vh=()=>window.innerHeight,HC=()=>164,HE=()=>vh()*.62;
+if(h){h.addEventListener('pointerdown',e=>{dg={y:e.clientY,h:pl.getBoundingClientRect().height,t:Date.now(),m:false,lh:e.clientY,lt:Date.now(),v:0};try{h.setPointerCapture(e.pointerId)}catch(_){}});
+h.addEventListener('pointermove',e=>{if(!dg)return;const dy=e.clientY-dg.y;
+ if(!dg.m&&Math.abs(dy)>6){dg.m=true;pl.classList.add('pdrag','pexp')}
+ if(dg.m){const nh=Math.max(HC(),Math.min(HE(),dg.h-dy));pl.style.height=nh+'px';const dt=Math.max(1,Date.now()-dg.lt);dg.v=(e.clientY-dg.lh)/dt;dg.lh=e.clientY;dg.lt=Date.now()}});
+const end=()=>{if(!dg)return;const d=dg;dg=null;if(!d.m)return;swd=true;setTimeout(()=>{swd=false},400);const cur=pl.getBoundingClientRect().height;
+ let open=cur>(HC()+HE())/2;if(Math.abs(d.v)>.4)open=d.v<0;
+ pl.classList.remove('pdrag');pl.style.height=cur+'px';void pl.offsetHeight;pl.classList.toggle('pexp',open);pl.style.height='';};
+h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
 h.addEventListener('click',()=>{if(swd){swd=false;return}pl.classList.toggle('pexp')})}
 document.addEventListener('pointerdown',e=>{if(pl.classList.contains('pexp')&&!pl.contains(e.target))pl.classList.remove('pexp')},true);
 setInterval(()=>{try{B.classList.toggle('hassel',!!(sel&&sel.k!=='z'))}catch(e){}},250);
