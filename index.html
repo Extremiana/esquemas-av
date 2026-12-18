@@ -174,7 +174,7 @@ main{flex:1;min-height:0;position:relative;display:block;padding:0 0 64px;margin
 #pb .pi .ict{font-size:16px}
 #pal h3{touch-action:none;padding:14px 16px 10px;user-select:none;-webkit-user-select:none}
 #pb .pi button{touch-action:manipulation}
-#pal{height:164px;max-height:none;overflow-y:auto;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+#pal{height:98px;max-height:none;overflow-y:auto;transition:height .28s cubic-bezier(.2,.8,.2,1)}
 #pal.pdrag{transition:none}
 #pal.pexp{height:62vh;max-height:none;overflow-y:auto}
 #pal.pexp #pf{box-sizing:border-box;display:block;width:calc(100% - 24px)!important;margin:0 12px 8px}
@@ -185,7 +185,7 @@ main{flex:1;min-height:0;position:relative;display:block;padding:0 0 64px;margin
 #pal.pexp #pb .fb{display:flex;flex-wrap:wrap;gap:8px}
 .side{display:contents}
 .side>.card:not(#concard){display:none!important}
-#concard{position:fixed;left:auto;right:12px;top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px);width:auto;padding:0;border:0;background:transparent;box-shadow:none;z-index:6}
+#concard{position:fixed;left:auto;right:12px;top:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px);width:auto;padding:0;border:0;background:transparent;box-shadow:none;z-index:6}
 #bcon{padding:10px 16px;min-height:44px}
 body[class*="mt-"] #pal,body[class*="mt-"] #medit{display:none!important}
 body[class*="mt-"] .side{display:block;position:absolute;left:0;right:0;top:0;bottom:64px;overflow:auto;background:var(--bg);padding:12px;z-index:20}
@@ -198,7 +198,7 @@ body.mt-avisos .side>#panel,body.mt-avisos .side>#listcard,body.mt-avisos #conca
 body.mt-avisos .side>#helpcard{display:block!important}
 body.hassel:not([class*="mt-"]):not(.mmore) #medit{display:flex}
 body.mmore #concard,body.mmore #pal{display:none!important}
-#medit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px + 56px);z-index:14;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+#medit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px + 56px);z-index:14;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
 #mtab{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--bd)}
 #mtab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:11px;font-weight:500;padding:0;min-height:0}
 #mtab button svg{width:22px;height:22px;stroke:currentColor}
@@ -206,10 +206,23 @@ body.mmore #concard,body.mmore #pal{display:none!important}
 }
 @media (max-width:900px){
 .cvx{display:none}
-#tabs>.hint{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px);z-index:6;display:flex;align-items:center;gap:6px;margin:0!important;padding:4px 8px;background:var(--panel);border:1px solid var(--bd);border-radius:24px;box-shadow:0 4px 14px rgba(15,23,42,.14);color:var(--tx);font-size:13px}
+#tabs>.hint{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 98px);z-index:6;display:flex;align-items:center;gap:6px;margin:0!important;padding:4px 8px;background:var(--panel);border:1px solid var(--bd);border-radius:24px;box-shadow:0 4px 14px rgba(15,23,42,.14);color:var(--tx);font-size:13px}
 #tabs>.hint button{min-height:40px;min-width:38px;padding:0 9px}#tabs>.hint{gap:3px;padding:3px 6px}
 body[class*="mt-"] #tabs>.hint,body.mmore #tabs>.hint{display:none}
 }
+
+@media (max-width:900px){
+#pal{padding:0 0 4px}
+#pal h3{font-size:0!important;padding:0!important;height:22px;min-height:22px;margin:0}
+#pal h3::after,#pal.pexp h3::after{content:none!important}
+#pal h3::before{top:9px}
+#pb .pi button{width:68px;height:66px;gap:3px;padding:4px;font-size:10.5px;border-radius:12px}
+#pb .pi .ict{font-size:13px}
+#pb .fb{gap:6px}
+#pb .fh{padding:6px 4px 4px}
+#pb{padding:0 10px}
+}
+@media (max-width:900px){#pal.pexp #pb .fb{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}#pal.pexp #pb .pi{display:block}#pal.pexp #pb .pi button{width:100%}}
 </style>
 </head>
 <body>
@@ -247,7 +260,7 @@ const go=k=>{[...B.classList].filter(c=>c.startsWith('mt-')).forEach(c=>B.classL
 T.forEach(b=>b.addEventListener('click',()=>go(b.dataset.mt)));
 document.getElementById('medit').addEventListener('click',()=>go('equipo'));
 const pl=document.getElementById('pal'),h=pl.querySelector('h3');let dg=null,swd=false;
-const vh=()=>window.innerHeight,HC=()=>164,HE=()=>vh()*.62;
+const vh=()=>window.innerHeight,HC=()=>98,HE=()=>vh()*.62;
 if(h){h.addEventListener('pointerdown',e=>{dg={y:e.clientY,h:pl.getBoundingClientRect().height,t:Date.now(),m:false,lh:e.clientY,lt:Date.now(),v:0};try{h.setPointerCapture(e.pointerId)}catch(_){}});
 h.addEventListener('pointermove',e=>{if(!dg)return;const dy=e.clientY-dg.y;
  if(!dg.m&&Math.abs(dy)>6){dg.m=true;pl.classList.add('pdrag','pexp')}
