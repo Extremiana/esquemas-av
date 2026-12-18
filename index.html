@@ -194,11 +194,17 @@ body.mt-avisos .side>#panel,body.mt-avisos .side>#listcard,body.mt-avisos #conca
 body.mt-avisos .side>#helpcard{display:block!important}
 body.hassel:not([class*="mt-"]):not(.mmore) #medit{display:flex}
 body.mmore #concard,body.mmore #pal{display:none!important}
-#medit{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 130px);z-index:16;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
+#medit{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px + 56px);z-index:16;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--tx);color:var(--panel);border:0;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.3)}
 #mtab{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--bd)}
 #mtab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:11px;font-weight:500;padding:0;min-height:0}
 #mtab button svg{width:22px;height:22px;stroke:currentColor}
 #mtab button.on{color:var(--ac);font-weight:600}
+}
+@media (max-width:900px){
+.cvx{display:none}
+#tabs>.hint{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px) + 164px);z-index:6;display:flex;align-items:center;gap:6px;margin:0!important;padding:4px 8px;background:var(--panel);border:1px solid var(--bd);border-radius:24px;box-shadow:0 4px 14px rgba(15,23,42,.14);color:var(--tx);font-size:13px}
+#tabs>.hint button{min-height:40px;min-width:38px;padding:0 9px}#tabs>.hint{gap:3px;padding:3px 6px}
+body[class*="mt-"] #tabs>.hint,body.mmore #tabs>.hint{display:none}
 }
 </style>
 </head>
@@ -681,7 +687,7 @@ addEventListener('pointerup',tpEnd,true);addEventListener('pointercancel',tpEnd,
 $('#cv').addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(Z*(e.deltaY<0?1.1:.9))}},{passive:false});
 function swPg(i,skip){if(!skip)sync();S.cur=i;S.nodes=S.pg[i].nodes;S.links=S.pg[i].links;sel=null;MS=new Set();all()}
 let pgArm=0,pgT=null;
-function drawTabs(){$('#tabs').innerHTML=S.pg.map((p,i)=>`<button data-pg="${i}" class="${i===S.cur?'on':''}">${esc(p.n)}</button>`).join('')+'<button id="pgadd" title="Nueva página">＋</button><button id="pgren" title="Renombrar">✎</button><button id="pgdel" class="dg" title="Borrar página (Ctrl+Z deshace)">'+(pgArm?'¿Seguro?':'🗑')+'</button><span class="hint" style="margin-left:auto;white-space:nowrap">Nombre <select id="tlay"><option value="right'+(S.tl==='below'?'"':'" selected')+'>a la derecha</option><option value="below'+(S.tl==='below'?'" selected':'"')+'>debajo</option></select> · Lienzo <button id="cvm" title="Reducir lienzo">−</button> <b>'+cs().map(v=>Math.round(v)).join('×')+'</b> <button id="cvp" title="Ampliar lienzo">+</button> · 🔍 <button id="zm">−</button> <b>'+Math.round(Z*100)+'%</b> <button id="zp">+</button> <button id="zf" title="Ajustar el esquema a la ventana">Ajustar</button></span>'}
+function drawTabs(){$('#tabs').innerHTML=S.pg.map((p,i)=>`<button data-pg="${i}" class="${i===S.cur?'on':''}">${esc(p.n)}</button>`).join('')+'<button id="pgadd" title="Nueva página">＋</button><button id="pgren" title="Renombrar">✎</button><button id="pgdel" class="dg" title="Borrar página (Ctrl+Z deshace)">'+(pgArm?'¿Seguro?':'🗑')+'</button><span class="hint" style="margin-left:auto;white-space:nowrap"><span class="cvx">Nombre <select id="tlay"><option value="right'+(S.tl==='below'?'"':'" selected')+'>a la derecha</option><option value="below'+(S.tl==='below'?'" selected':'"')+'>debajo</option></select> · Lienzo <button id="cvm" title="Reducir lienzo">−</button> <b>'+cs().map(v=>Math.round(v)).join('×')+'</b> <button id="cvp" title="Ampliar lienzo">+</button> · </span>🔍 <button id="zm">−</button> <b>'+Math.round(Z*100)+'%</b> <button id="zp">+</button> <button id="zf" title="Ajustar el esquema a la ventana">Ajustar</button></span>'}
 $('#tabs').onchange=e=>{if(e.target.id==='tlay'){S.tl=e.target.value;all()}};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=='pgdel'){pgArm=0;clearTimeout(pgT)}
  if(b.dataset.pg!==undefined)swPg(+b.dataset.pg);
