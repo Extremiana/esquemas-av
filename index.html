@@ -515,6 +515,7 @@ function drawCatDetail(){const k=curSel(),box=$('#ce');if(!k){box.innerHTML='<di
  <div class="fr"><label>Carpeta</label><select data-fsel="${k}">${FOLDS().map(fn=>`<option value="${esc(fn)}"${fn===fo?' selected':''}>${esc(fn)}</option>`).join('')}<option value="__new">＋ Nueva carpeta…</option></select></div>
  <div class="fr"><label>Variantes</label><div><input data-e="${k}" data-f="2" placeholder="Opcional. Ej: HDMI, SDI, 4K" value="${esc(vars.join(', '))}"><div class="hint">Opciones entre las que eliges al usar el equipo, separadas por comas.</div></div></div>
  ${specBlocks(k,v)}
+ ${window.CATUI?window.CATUI(k,v):''}
  <div class="sec"><button data-de="${k}" class="dg">🗑 Borrar este equipo</button></div>`}
 function drawCat(){drawCatList();drawCatDetail();
  $('#cc').innerHTML=Object.entries(CABLES).map(([k,v])=>`<div class="row"><input type="color" data-c="${esc(k)}" value="${v}" style="flex:0 0 44px;padding:0"><input data-cn="${esc(k)}" value="${esc(k)}"><button data-dc="${esc(k)}" class="dg">✕</button></div>`).join('')}
@@ -833,7 +834,7 @@ if(!CFG||!CFG.apiKey||/^PEGA/.test(CFG.apiKey))return; // sin configuración: la
 const VER='10.12.2',BASE='https://www.gstatic.com/firebasejs/'+VER+'/';
 const cid=Math.random().toString(36).slice(2,10);
 const LOCAL0=(()=>{try{return JSON.parse(JSON.stringify(EVS))}catch(e){return[]}})();
-let FB,auth,db,catRef,me=null,sessionUid=null,ready=false,booted=false,SUP=false,timer=null,lastCat=null,GOT=new Set(),MEM=new Map(),ALLOWED=[],EXT=[],ADM=false,NAMES={},TRASHC=new Map(),MYG='int',lostOpen=false;
+let FB,auth,db,catRef,me=null,sessionUid=null,ready=false,booted=false,SUP=false,timer=null,lastCat=null,GOT=new Set(),MEM=new Map(),ALLOWED=[],EXT=[],ADM=false,NAMES={},TRASHC=new Map(),MYG='int',lostOpen=false,SH=new Set(),DIS=new Set(),RCV={},PUBJ={},lastMeta='',shUnsub=null;
 let unsubs=[];const CLOUD=new Map(),PEND={};
 
 /* ---------- interfaz: login, aviso, estilos ---------- */
@@ -875,7 +876,8 @@ async function flush(){
   if(c){if(!canEdit(c))continue;c.s=p.s;c.n=p.n;jobs.push(FB.updateDoc(ref,{n:p.n,s:p.s,u:FB.serverTimestamp(),by:me.email,cid}))}
   else{const d={owner:me.uid,ownerEmail:me.email,g:MYG,all:null,viewers:[],editors:[],n:p.n,s:p.s,c:Date.now(),u:FB.serverTimestamp(),by:me.email,cid};CLOUD.set(id,{id,...d,u:null});jobs.push(FB.setDoc(ref,d))}}
  const cj=catJ();
- if(cj!==lastCat){lastCat=cj;jobs.push(FB.setDoc(catRef,{cat:JSON.stringify(S.cat),cab:JSON.stringify(S.cab),by:me.email,cid,u:FB.serverTimestamp()}))}
+ if(booted)try{reconcile()}catch(e){}
+ if(cj!==lastCat||metaJ()!==lastMeta){lastCat=cj;lastMeta=metaJ();jobs.push(FB.setDoc(catRef,catDoc()))}
  if(!jobs.length){status('ok');return}
  if(!navigator.onLine)status('offline');
  try{await Promise.all(jobs);status('ok')}catch(e){console.error(e);status('err')}}
@@ -912,6 +914,40 @@ function onEv(kind){return snap=>{
  rebuild();if(GOT.size>=4&&!booted)boot()}}
 function noAccess(){lgState('noaccess','Tu cuenta ('+(me&&me.email)+') no tiene acceso. Pide al administrador que añada tu email a la lista de usuarios permitidos.')}
 
+
+/* ---------- equipos compartidos entre todos los de la empresa ---------- */
+const metaJ=()=>JSON.stringify([[...SH].sort(),[...DIS].sort(),RCV]);
+const catDoc=()=>({cat:JSON.stringify(S.cat),cab:JSON.stringify(S.cab),shr:[...SH],dis:[...DIS],rcv:RCV,by:me.email,cid,u:FB.serverTimestamp()});
+function readMeta(d){SH=new Set(d.shr||[]);DIS=new Set(d.dis||[]);RCV=d.rcv&&typeof d.rcv==='object'?d.rcv:{};lastMeta=metaJ()}
+function persistCat(){if(!me||!catRef)return;lastCat=catJ();lastMeta=metaJ();FB.setDoc(catRef,catDoc()).catch(e=>console.warn(e))}
+const sharable=(k,v)=>!!v&&v[4]!=='fld'&&!(typeof DEF_T!=='undefined'&&DEF_T[k])&&!RCV[k];
+function pubItem(k){const v=S.cat[k];if(!v)return;const j=JSON.stringify(v);if(PUBJ[k]===j)return;PUBJ[k]=j;
+ FB.setDoc(FB.doc(db,'sharedeq',k),{g:MYG,owner:me.uid,ownerEmail:me.email,e:j,u:FB.serverTimestamp()}).catch(er=>{console.warn(er);delete PUBJ[k];toast('No se pudo compartir el equipo')})}
+function reconcile(){
+ if(!booted||!ready||!me||SUP)return;let ch=false;
+ SH.forEach(k=>{if(!S.cat[k]){SH.delete(k);DIS.add(k);ch=true}else pubItem(k)});
+ Object.keys(RCV).forEach(k=>{if(!S.cat[k]){delete RCV[k];DIS.add(k);ch=true}});
+ if(ch||metaJ()!==lastMeta)persistCat()}
+function onSharedEq(snap){
+ let ch=false;
+ snap.docChanges().forEach(x=>{if(x.type==='removed')return;const d=x.doc.data(),k=x.doc.id;if(!d||d.owner===(me&&me.uid))return;
+  if(DIS.has(k))return;let v;try{v=JSON.parse(d.e)}catch(e){return}if(!Array.isArray(v))return;
+  if(!S.cat[k]){S.cat[k]=v;RCV[k]=d.ownerEmail||'';ch=true}
+  else if(RCV[k]&&JSON.stringify(S.cat[k])!==d.e){S.cat[k]=v;ch=true}});
+ if(ch){try{norm();drawPal()}catch(e){}
+  if(booted){const dc=document.getElementById('dcat');if(dc&&dc.open)try{drawCat()}catch(e){}persistCat()}}}
+window.CATUI=function(k,v){
+ if(!me||!v||v[4]==='fld')return '';
+ const who=MYG==='ext'?'todos los externos':'toda la empresa';
+ if(RCV[k])return '<div class="sec"><div class="hint">🤝 Compartido por '+esc(dn(RCV[k]))+'. Si lo borras, solo se borra de tu catálogo.</div></div>';
+ if(!sharable(k,v))return '';
+ return '<div class="sec"><label class="ck"><input type="checkbox" data-shr="'+esc(k)+'"'+(SH.has(k)?' checked':'')+'> Compartir con '+who+'</label><div class="hint">Les aparecerá en su catálogo. Cada uno lo borra solo de su cuenta; si lo borras tú, ellos lo conservan.</div></div>'};
+document.addEventListener('change',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.shr;if(!k||!me)return;
+ if(t.checked){SH.add(k);DIS.delete(k);pubItem(k);toast('Equipo compartido')}
+ else{SH.delete(k);delete PUBJ[k];FB.deleteDoc(FB.doc(db,'sharedeq',k)).catch(()=>{});toast('Dejas de compartirlo (quien ya lo tiene lo conserva)')}
+ persistCat()});
+setInterval(()=>{try{reconcile()}catch(e){}},2000);
+
 /* ---------- arranque de sesión ---------- */
 async function startSession(){
  lgState('loading','Cargando tus eventos…');
@@ -923,14 +959,16 @@ async function startSession(){
  try{const cs=await FB.getDoc(catRef);let d=cs.exists()?cs.data():null;
   if(!d){try{const tp=await FB.getDoc(FB.doc(db,'config','catalog'));if(tp.exists())d=tp.data()}catch(e){}}
   if(d){S.cat=JSON.parse(d.cat);S.cab=JSON.parse(d.cab)}
-  norm();drawPal();lastCat=catJ();
-  if(!cs.exists())await FB.setDoc(catRef,{cat:JSON.stringify(S.cat),cab:JSON.stringify(S.cab),by:me.email,cid,u:FB.serverTimestamp()})
+  if(cs.exists())readMeta(cs.data());else{SH=new Set();DIS=new Set();RCV={}}
+  norm();drawPal();lastCat=catJ();lastMeta=metaJ();
+  if(!cs.exists())await FB.setDoc(catRef,catDoc())
  }catch(e){if(e&&e.code==='permission-denied'){noAccess();return}console.warn(e)}
  unsubs.push(FB.onSnapshot(catRef,snap=>{if(!snap.exists()||snap.metadata.hasPendingWrites)return;const d=snap.data();if(d.cid===cid)return;
-  let cj;try{cj=JSON.stringify([JSON.parse(d.cat),JSON.parse(d.cab)])}catch(e){return}if(cj===lastCat)return;
-  SUP=true;try{S.cat=JSON.parse(d.cat);S.cab=JSON.parse(d.cab);norm();lastCat=catJ();drawPal();all()}finally{SUP=false}toast('Catálogo actualizado desde otro dispositivo')},()=>{}));
+  let cj;try{cj=JSON.stringify([JSON.parse(d.cat),JSON.parse(d.cab)])}catch(e){return}if(cj===lastCat){readMeta(d);return}
+  readMeta(d);SUP=true;try{S.cat=JSON.parse(d.cat);S.cab=JSON.parse(d.cab);norm();lastCat=catJ();drawPal();all()}finally{SUP=false}toast('Catálogo actualizado desde otro dispositivo')},()=>{}));
  const col=FB.collection(db,'events'),err=e=>{if(e&&e.code==='permission-denied')noAccess();else console.error(e)};
  const em=me.email.toLowerCase();
+ unsubs.push(FB.onSnapshot(FB.query(FB.collection(db,'sharedeq'),FB.where('g','==',MYG)),onSharedEq,e=>console.warn('sharedeq',e&&e.code)));
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('owner','==',me.uid)),onEv('own'),err));
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('all','in',['view','edit']),...(ADM?[]:[FB.where('g','==',MYG)])),onEv('all'),err));
  unsubs.push(FB.onSnapshot(FB.query(col,FB.where('viewers','array-contains',em)),onEv('viewers'),err));
