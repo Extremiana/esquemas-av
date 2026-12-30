@@ -298,7 +298,7 @@ const ap=()=>{R.setProperty('--wl',(W.l||D.l)+'px');R.setProperty('--wr',(W.r||D
  h.addEventListener('dblclick',()=>{delete W[k];ap();sv()})});})();
 </script>
 <dialog id="dcat"><div class="dch"><h3>Catálogo</h3><div class="tabs"><button data-ct="e" class="on">Equipos</button><button data-ct="c">Cables</button></div><span class="sp"></span><button id="nsort" title="Ordenar todos los equipos alfabéticamente">Ordenar A–Z</button><button id="dcc" title="Cerrar">✕ Cerrar</button></div><div class="cbody"><div id="cpe"><div class="cmw"><div class="cside"><input id="cq" placeholder="Buscar equipo…"><div class="row" style="margin-top:6px"><button id="cnew">＋ Equipo</button><button id="cnf">＋ Carpeta</button></div><div id="cl"></div></div><div id="ce"></div></div></div><div id="cpc" style="display:none"><div id="cc"></div><div class="row"><input id="ncc" type="color" value="#2563eb" style="flex:0 0 44px;padding:0"><input id="nc" placeholder="Nuevo cable"><button id="nca">Añadir</button></div></div></div></dialog>
-<div id="pv"><div class="tb"><button id="pvp">🖨️ Imprimir</button><button id="pvh">⬇️ Descargar HTML</button><button id="pvi">⬇️ Descargar PNG</button><select id="pvo" title="Orientación de la hoja"><option value="auto">Orientación automática</option><option value="landscape">Hoja horizontal</option><option value="portrait">Hoja vertical</option></select><button id="pvc">✕ Cerrar</button><span id="pvn" class="hint" style="display:none;flex-basis:100%;color:#b45309">Dentro de Claude el navegador bloquea la impresión directa. Pulsa «Descargar HTML», ábrelo y usa Ctrl+P (Cmd+P en Mac), o usa la versión de GitHub.</span></div><div id="pvb"></div></div>
+<div id="pv"><div class="tb"><button id="pvp">🖨️ Imprimir</button><button id="pvpdf">📤 PDF / compartir</button><button id="pvh">⬇️ Descargar HTML</button><button id="pvi">⬇️ Descargar PNG</button><select id="pvo" title="Orientación de la hoja"><option value="auto">Orientación automática</option><option value="landscape">Hoja horizontal</option><option value="portrait">Hoja vertical</option></select><button id="pvc">✕ Cerrar</button><span id="pvn" class="hint" style="display:none;flex-basis:100%;color:#b45309">Dentro de Claude el navegador bloquea la impresión directa. Pulsa «Descargar HTML», ábrelo y usa Ctrl+P (Cmd+P en Mac), o usa la versión de GitHub.</span></div><div id="pvb"></div></div>
 <dialog id="dbk"><div class="dch"><h3>Copias y papelera</h3><span class="sp"></span><button id="dbkc">✕ Cerrar</button></div><div class="cbody"><b>Copia de seguridad</b><div class="hint" style="margin:4px 0 8px">Descarga todos tus eventos en un solo archivo. Al restaurar, se añaden como eventos nuevos y no se pisa nada.</div><div class="row"><button id="bkdl">⬇️ Descargar copia de mis eventos</button><button id="bkup">⬆️ Restaurar desde un archivo</button><input type="file" id="bkf" accept=".json,.txt,application/json" hidden></div><div id="bkmsg" class="hint" style="margin-top:6px"></div><hr><b>Papelera</b><div class="hint" style="margin:4px 0 8px">Los eventos que borras se guardan 30 días. Pasado ese tiempo se eliminan del todo.</div><div id="bkt"></div></div></dialog>
 <dialog id="dtp"><h3 style="margin-top:0">Plantillas</h3><div id="tl"></div><div class="row"><input id="tn" placeholder="Nombre de la plantilla"><button id="ts">Guardar página actual</button></div><button id="tc">Cerrar</button></dialog>
 <dialog id="dpr"><h3 style="margin-top:0">Imprimir / guardar</h3><p class="hint">Para imprimir o sacar un PDF: descarga el archivo para imprimir, ábrelo y pulsa Ctrl+P (Cmd+P en Mac).</p><div class="row" style="flex-wrap:wrap"><button id="phtml">📄 Descargar para imprimir (HTML)</button><button id="pimg">🖼️ Descargar imagen (PNG)</button><button id="pnow">🖨️ Imprimir aquí</button><button id="pcl">Cerrar</button></div></dialog>
@@ -690,7 +690,40 @@ let LAST=[400,300];
 function printOri(){const o=S.ori||'auto';if(o!=='auto')return o;const [w,h]=LAST;return Math.min(281/w,165/h)>=Math.min(194/w,250/h)?'landscape':'portrait'}
 function applyOri(){const o=printOri();let st=document.getElementById('pgst');if(!st){st=document.createElement('style');st.id='pgst';document.head.appendChild(st)}st.textContent='@media print{@page{size:'+o+';margin:8mm}#pv svg{max-height:'+(o==='landscape'?'160mm':'245mm')+'}}'}
 function closePv(){document.body.classList.remove('pvon')}
-$('#pvp').onclick=()=>{let fr=false;try{fr=window.top!==window}catch(e){fr=true}if(fr)$('#pvn').style.display='block';try{window.print()}catch(e){}};
+$('#pvp').onclick=()=>{let fr=false;try{fr=window.top!==window}catch(e){fr=true}if(fr)$('#pvn').style.display='block';if(!fr&&matchMedia('(pointer:coarse)').matches){$('#pvn').textContent='Si no se abre la impresión, pulsa «PDF / compartir» y elige Imprimir.';$('#pvn').style.display='block'}try{window.print()}catch(e){}};
+
+/* ---- PDF para compartir / imprimir desde el móvil ---- */
+async function makePdf(){
+ const ori=printOri(),land=ori==='landscape',W=land?1060:740,PW=land?842:595,PH=land?595:842,
+  css='.pvr{font:14px system-ui,-apple-system,sans-serif;color:#111;background:#fff;padding:16px;box-sizing:border-box;width:'+W+'px}.pvr h1{font-size:20px;margin:0 0 8px}.pvr svg{max-width:100%;height:auto;border:1px solid #ccc;display:block;margin-bottom:10px}.pvr .c{columns:2}.pvr h3{margin:10px 0 4px}.pvr ul{margin:0;padding-left:18px}.pvr li{break-inside:avoid}',
+  html='<div class="pvr" xmlns="http://www.w3.org/1999/xhtml"><h1>'+esc(S.name||'Esquema de conexión')+'</h1>'+infoLine()+allSvgs()+'<div class="c">'+matHTML()+'</div></div>';
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';host.innerHTML='<style>'+css+'</style>'+html;document.body.appendChild(host);
+ const el=host.querySelector('.pvr'),H=Math.ceil(el.scrollHeight);
+ const ser=new XMLSerializer().serializeToString(host.querySelector('.pvr'));host.remove();
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><style xmlns="http://www.w3.org/1999/xhtml">'+css+'</style>'+ser+'</foreignObject></svg>';
+ const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('img'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ const K=2,ph=Math.floor(W*PH/PW),np=Math.max(1,Math.ceil(H/ph)),pages=[];
+ for(let i=0;i<np;i++){const c=document.createElement('canvas');c.width=W*K;c.height=ph*K;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(K,K);x.drawImage(img,0,-i*ph);
+  const u=c.toDataURL('image/jpeg',.9),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);pages.push({a,w:c.width,h:c.height})}
+ const parts=[],off=[];let len=0;const enc=new TextEncoder();
+ const put=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+ const obj=(n,fn)=>{off[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')};
+ put('%PDF-1.4\n');
+ obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>put('<< /Type /Pages /Count '+np+' /Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+'] >>'));
+ pages.forEach((p,i)=>{const b=3+i*3;
+  obj(b,()=>put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+(b+1)+' 0 R >> >> /Contents '+(b+2)+' 0 R >>'));
+  obj(b+1,()=>{put('<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.a.length+' >>\nstream\n');put(p.a);put('\nendstream')});
+  const cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';obj(b+2,()=>put('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'))});
+ const n=3+np*3,xr=len;put('xref\n0 '+n+'\n0000000000 65535 f \n');for(let i=1;i<n;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+$('#pvpdf').onclick=async()=>{const b=$('#pvpdf'),t=b.textContent;b.disabled=true;b.textContent='Creando PDF…';
+ try{const blob=await makePdf(),name=fname()+'.pdf',f=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name!=='AbortError')saveFile(name,blob)}}
+  else saveFile(name,blob)}
+ catch(e){console.error(e);alert('No se pudo crear el PDF')}
+ b.disabled=false;b.textContent=t};
 $('#pvh').onclick=()=>$('#phtml').click();
 $('#pvi').onclick=()=>$('#pimg').click();
 $('#pvc').onclick=closePv;
