@@ -695,15 +695,22 @@ $('#pvp').onclick=()=>{let fr=false;try{fr=window.top!==window}catch(e){fr=true}
 /* ---- PDF para compartir / imprimir desde el móvil ---- */
 async function makePdf(){
  const ori=printOri(),land=ori==='landscape',W=land?1060:740,PW=land?842:595,PH=land?595:842,
-  css='.pvr{font:14px system-ui,-apple-system,sans-serif;color:#111;background:#fff;padding:16px;box-sizing:border-box;width:'+W+'px}.pvr h1{font-size:20px;margin:0 0 8px}.pvr svg{max-width:100%;height:auto;border:1px solid #ccc;display:block;margin-bottom:10px}.pvr .c{columns:2}.pvr h3{margin:10px 0 4px}.pvr ul{margin:0;padding-left:18px}.pvr li{break-inside:avoid}',
+  css='.pvr{font:14px system-ui,-apple-system,sans-serif;color:#111;background:#fff;padding:16px;box-sizing:border-box;width:'+W+'px}.pvr h1{font-size:20px;margin:0 0 8px}.pvr svg{max-width:100%;max-height:'+(Math.floor(W*PH/PW)-130)+'px;height:auto;border:1px solid #ccc;display:block;margin:0 auto 10px}.pvr .c{columns:2}.pvr h3{margin:10px 0 4px}.pvr ul{margin:0;padding-left:18px}.pvr li{break-inside:avoid}',
   html='<div class="pvr" xmlns="http://www.w3.org/1999/xhtml"><h1>'+esc(S.name||'Esquema de conexión')+'</h1>'+infoLine()+allSvgs()+'<div class="c">'+matHTML()+'</div></div>';
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';host.innerHTML='<style>'+css+'</style>'+html;document.body.appendChild(host);
- const el=host.querySelector('.pvr'),H=Math.ceil(el.scrollHeight);
+ const el=host.querySelector('.pvr'),H=Math.ceil(el.scrollHeight),R0=el.getBoundingClientRect().top,tp=e=>e.getBoundingClientRect().top-R0,bt=e=>e.getBoundingClientRect().bottom-R0;
+ const atoms=[...el.querySelectorAll('h1,h3,li,svg,p,div:not(.c):not(.pvr):not(.pgb)')].map(e=>[tp(e),bt(e)]).filter(a=>a[1]-a[0]>2);
+ const forced=[...[...el.querySelectorAll('.pgb')].slice(1),...el.querySelectorAll('.c')].map(tp).filter(y=>y>40).sort((a,b)=>a-b);
  const ser=new XMLSerializer().serializeToString(host.querySelector('.pvr'));host.remove();
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><style xmlns="http://www.w3.org/1999/xhtml">'+css+'</style>'+ser+'</foreignObject></svg>';
  const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=()=>ko(new Error('img'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
- const K=2,ph=Math.floor(W*PH/PW),np=Math.max(1,Math.ceil(H/ph)),pages=[];
- for(let i=0;i<np;i++){const c=document.createElement('canvas');c.width=W*K;c.height=ph*K;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(K,K);x.drawImage(img,0,-i*ph);
+ const K=2,ph=Math.floor(W*PH/PW),pages=[],cuts=[];let st=0;
+ while(st<H-2){let en=st+ph;if(en>=H){cuts.push([st,H]);break}
+  const fz=forced.find(y=>y>st+40&&y<en);if(fz!=null)en=fz;
+  else{let g=true;while(g){g=false;for(const a of atoms){if(a[0]<en&&a[1]>en&&a[0]>st+60){en=a[0];g=true}}}}
+  cuts.push([st,en]);st=en}
+ const np=cuts.length;
+ for(let i=0;i<np;i++){const c=document.createElement('canvas');c.width=W*K;c.height=ph*K;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(K,K);x.beginPath();x.rect(0,0,W,cuts[i][1]-cuts[i][0]);x.clip();x.drawImage(img,0,-cuts[i][0]);
   const u=c.toDataURL('image/jpeg',.9),b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let j=0;j<b.length;j++)a[j]=b.charCodeAt(j);pages.push({a,w:c.width,h:c.height})}
  const parts=[],off=[];let len=0;const enc=new TextEncoder();
  const put=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
